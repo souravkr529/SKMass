@@ -9,6 +9,9 @@
 
 Instead of paying expensive subscription fees or risking your lead databases on third-party cloud servers, SKMass runs entirely on your local machine. It connects directly to the Gmail SMTP server, utilizing a smart **Round-Robin Multi-Gmail Rotation Engine** that automatically cycles between multiple accounts to scale your outreach, balance the sending load, and maximize email deliverability without triggering spam filters.
 
+### 📥 Standalone Windows Installation (No Python Needed!)
+[![Download Windows EXE](https://img.shields.io/badge/Download-SKMass%20for%20Windows%20(.exe)-blueviolet?style=for-the-badge&logo=windows&logoColor=white)](https://github.com/souravkr529/SKMass/releases/download/v1.0.0/SKMass.exe)
+
 ---
 
 ## 🌟 Why SKMass? (The GMass Alternative)
