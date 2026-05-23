@@ -19,6 +19,11 @@ Instead of paying expensive subscription fees or risking your lead databases on 
 
 [![Download Windows EXE](https://img.shields.io/badge/Download-SKMass%20for%20Windows%20(.exe)-blueviolet?style=for-the-badge&logo=windows&logoColor=white)](https://github.com/souravkr529/SKMass/releases/download/v1.0.0/SKMass.exe)
 
+> [!NOTE]  
+> **Windows SmartScreen Alert Bypass:** Since `SKMass.exe` is a newly compiled open-source desktop application without a paid corporate signature certificate, Windows Defender might flag it as "not commonly downloaded". Rest assured, it is 100% safe and local:
+> 1. **In Browser (Edge/Chrome):** Click the three dots next to the download, choose **Keep** -> **Keep anyway** (as shown in the dropdown options).
+> 2. **When Opening (.exe):** Click on **"More Info"** in the blue Windows pop-up, then click the **"Run anyway"** button. The server will launch offline instantly!
+
 ---
 
 </div>
