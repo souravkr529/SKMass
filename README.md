@@ -1,18 +1,27 @@
+<div align="center">
+
 # 🚀 SKMass: The Ultimate Free, Privacy-First, Multi-Gmail Rotating Mail Merge & Cold Outreach Engine
 
-[![Open Source](https://img.shields.io/badge/Open%20Source-%E2%9D%A4-red.svg)](https://github.com)
+[![Open Source](https://img.shields.io/badge/Open%20Source-%E2%9D%A4-red.svg)](https://github.com/souravkr529/SKMass)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
 [![Python Version](https://img.shields.io/badge/Python-3.8%2B-blue.svg)](https://python.org)
-[![Platform](https://img.shields.io/badge/Platform-Windows%20%7C%20macOS%20%7C%20Linux-green.svg)](https://github.com)
+[![Platform](https://img.shields.io/badge/Platform-Windows%20%7C%20macOS%20%7C%20Linux-green.svg)](https://github.com/souravkr529/SKMass)
 
-**SKMass** is a premium, lightweight, and 100% free local desktop application designed as a **privacy-first alternative to premium SaaS mail merge utilities like GMass, YAMM, and Woodpecker**. 
+---
+
+**SKMass** is a premium, lightweight, and 100% free local desktop application designed as a **privacy-first alternative to premium SaaS mail merge utilities like GMass, YAMM, and Woodpecker**.
 
 Instead of paying expensive subscription fees or risking your lead databases on third-party cloud servers, SKMass runs entirely on your local machine. It connects directly to the Gmail SMTP server, utilizing a smart **Round-Robin Multi-Gmail Rotation Engine** that automatically cycles between multiple accounts to scale your outreach, balance the sending load, and maximize email deliverability without triggering spam filters.
 
+---
+
 ### 📥 Standalone Windows Installation (No Python Needed!)
+
 [![Download Windows EXE](https://img.shields.io/badge/Download-SKMass%20for%20Windows%20(.exe)-blueviolet?style=for-the-badge&logo=windows&logoColor=white)](https://github.com/souravkr529/SKMass/releases/download/v1.0.0/SKMass.exe)
 
 ---
+
+</div>
 
 ## 🌟 Why SKMass? (The GMass Alternative)
 
