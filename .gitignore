@@ -1,0 +1,53 @@
+# === Credentials & Local Database Files (CRITICAL SENSITIVE DATA) ===
+accounts.json
+connected_sheets.json
+sent_history.json
+
+# === Lead Spreadsheets & Local Uploads ===
+uploads/
+*.csv
+*.xlsx
+*.xls
+*.ods
+
+# === Python & OS Virtual Environments ===
+venv/
+.venv/
+env/
+ENV/
+pyvenv.cfg
+.Python
+include/
+lib/
+share/
+pip-selfcheck.json
+
+# === PyInstaller Standalone Executable Artifacts ===
+build/
+dist/
+*.spec
+app_icon.ico
+
+# === Python Caches & Bytecode ===
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.pytest_cache/
+.mypy_cache/
+
+# === IDE Configurations ===
+.vscode/
+.idea/
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.swp
+*~
+
+# === OS & System Files ===
+.DS_Store
+Thumbs.db
+ehthumbs.db
+desktop.ini

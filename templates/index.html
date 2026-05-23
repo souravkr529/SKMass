@@ -1,0 +1,629 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SK-Mass Local - Multi-Gmail Rotating Sender</title>
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- FontAwesome for Premium Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Custom Elegant Styling -->
+    <link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body>
+    <div class="glass-bg"></div>
+    <div class="app-container">
+        <!-- Sidebar Navigation -->
+        <aside class="sidebar">
+            <div class="logo-area">
+                <i class="fa-solid fa-paper-plane logo-icon"></i>
+                <h2>SK-Mass <span>Local</span></h2>
+            </div>
+            <nav class="nav-tabs">
+                <button class="nav-btn active" data-tab="accounts">
+                    <i class="fa-solid fa-envelope-circle-check"></i>
+                    <span>Gmail Accounts</span>
+                </button>
+                <button class="nav-btn" data-tab="sheet">
+                    <i class="fa-solid fa-file-excel"></i>
+                    <span>Connect Worksheet</span>
+                </button>
+                <button class="nav-btn" data-tab="composer">
+                    <i class="fa-solid fa-pen-nib"></i>
+                    <span>Email Draft</span>
+                </button>
+                <button class="nav-btn" data-tab="campaign">
+                    <i class="fa-solid fa-circle-play"></i>
+                    <span>Send Campaign</span>
+                </button>
+            </nav>
+            <div class="sidebar-footer" style="padding: 16px; border-top: 1px solid rgba(255,255,255,0.06); width: 100%; position: relative; display: flex; flex-direction: column; gap: 10px;">
+                <button class="danger-btn" id="factory-reset-btn" style="width: 100%; display: flex; align-items: center; justify-content: center; gap: 8px; background: rgba(239, 68, 68, 0.15); border: 1px solid rgba(239, 68, 68, 0.4); border-radius: 10px; padding: 10px; color: #fca5a5; font-size: 12px; font-weight: 700; transition: all 0.3s ease; cursor: pointer; text-transform: uppercase; letter-spacing: 0.5px;">
+                    <i class="fa-solid fa-trash-can-arrow-up"></i> Reset All Data
+                </button>
+                <button class="shutdown-btn" id="shutdown-server-btn" style="width: 100%; display: flex; align-items: center; justify-content: center; gap: 8px; background: rgba(249, 115, 22, 0.15); border: 1px solid rgba(249, 115, 22, 0.4); border-radius: 10px; padding: 10px; color: #fdba74; font-size: 12px; font-weight: 700; transition: all 0.3s ease; cursor: pointer; text-transform: uppercase; letter-spacing: 0.5px;">
+                    <i class="fa-solid fa-power-off"></i> Off Server
+                </button>
+                <div class="reset-tooltip">
+                    <strong>⚠️ Reset All App Data</strong>
+                    <p>Gmail SMTP accounts, sheets history, campaign logs, uploaded files aur drafts ko completely clear karke application ko bilkul fresh unused bana dega!</p>
+                </div>
+                <div class="shutdown-tooltip">
+                    <strong>🔌 Shutdown Server</strong>
+                    <p>Background Flask micro-server process ko completely close kar dega taaki resources safely free ho sakein!</p>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Main Content Area -->
+        <main class="main-content">
+            <!-- Header -->
+            <header class="app-header">
+                <div class="header-title">
+                    <h1 id="tab-title">Gmail Accounts Manager</h1>
+                    <p id="tab-subtitle">Add and manage your rotating Gmail SMTP credentials safely.</p>
+                </div>
+                <div class="system-status">
+                    <span class="status-indicator idle" id="global-status-indicator"></span>
+                    <span class="status-text" id="global-status-text">System Idle</span>
+                </div>
+            </header>
+
+            <!-- Tab: Gmail Accounts -->
+            <section class="tab-panel active" id="tab-accounts">
+                <div class="grid-layout">
+                    <!-- Left: Form to Add Account -->
+                    <div class="glass-card">
+                        <div class="card-header">
+                            <h3><i class="fa-solid fa-plus"></i> Add Gmail Account</h3>
+                        </div>
+                        <form id="add-account-form" class="custom-form">
+                            <div class="form-group">
+                                <label for="email"><i class="fa-solid fa-envelope"></i> Gmail Address</label>
+                                <input type="email" id="email" placeholder="example@gmail.com" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="password">
+                                    <i class="fa-solid fa-key"></i> App Password 
+                                    <a href="https://myaccount.google.com/security" target="_blank" class="help-link" title="Click to learn how to create App Password">
+                                        <i class="fa-solid fa-circle-question"></i>
+                                    </a>
+                                </label>
+                                <div class="password-input-wrapper" style="position: relative; display: flex; align-items: center;">
+                                    <input type="password" id="password" placeholder="16 character app password" required style="width: 100%; padding-right: 40px;">
+                                    <i class="fa-solid fa-eye-slash toggle-password-icon" id="toggle-password" style="position: absolute; right: 12px; cursor: pointer; color: var(--text-muted); transition: color 0.2s;"></i>
+                                </div>
+                                <small class="form-tip">Must be a 16-character Google App Password (not standard password).</small>
+                            </div>
+                            <div class="form-group">
+                                <label for="sender_name"><i class="fa-solid fa-user-tag"></i> Sender Name (Alias)</label>
+                                <input type="text" id="sender_name" placeholder="e.g., Amit Kumar">
+                                <small class="form-tip">The name recipients will see when they get your email.</small>
+                            </div>
+                            <div class="form-group">
+                                <label for="max_emails"><i class="fa-solid fa-gauge-high"></i> Max Emails Limit</label>
+                                <input type="number" id="max_emails" value="50" min="1" max="500">
+                                <small class="form-tip">Switch to next account after sending this many emails.</small>
+                            </div>
+                            <button type="submit" class="primary-btn btn-block">
+                                <i class="fa-solid fa-circle-plus"></i> Save Gmail Account
+                            </button>
+                        </form>
+                    </div>
+
+                    <!-- Right: Display Saved Accounts -->
+                    <div class="glass-card">
+                        <div class="card-header">
+                            <h3><i class="fa-solid fa-list-ul"></i> Configured Accounts</h3>
+                        </div>
+                        <div class="accounts-list" id="accounts-list-container">
+                            <!-- Dynamically filled by JS -->
+                            <div class="empty-state">
+                                <i class="fa-solid fa-envelope-open-text"></i>
+                                <p>No Gmail accounts added yet. Add one to start rotating!</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Tab: Connect Worksheet -->
+            <section class="tab-panel" id="tab-sheet">
+                <div class="glass-card full-width">
+                    <div class="card-header">
+                        <h3><i class="fa-solid fa-link"></i> Connect Contacts Database</h3>
+                    </div>
+                    
+                    <!-- Quick History Select Section -->
+                    <div id="sheets-history-section" style="display: none; margin-bottom: 12px; border-bottom: 1px solid var(--glass-border); padding-bottom: 16px;">
+                        <label for="sheets-history-select" style="font-size: 13px; font-weight: 500; color: var(--text-muted); display: block; margin-bottom: 8px;">
+                            <i class="fa-solid fa-clock-rotate-left"></i> Quick Select: Reconnect a Previous Spreadsheet
+                        </label>
+                        <div style="display: flex; gap: 12px; width: 100%;">
+                            <select id="sheets-history-select" class="custom-select" style="flex-grow: 1;">
+                                <option value="" disabled selected>Choose a previously connected sheet...</option>
+                            </select>
+                            <button class="primary-btn" id="load-history-sheet-btn" style="min-width: 140px;">
+                                <i class="fa-solid fa-rotate"></i> Load Sheet
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Selection Tabs inside the card -->
+                    <div class="sheet-connect-type" style="display: flex; gap: 12px; margin-bottom: 8px;">
+                        <button class="btn-secondary active-type" id="btn-type-gsheet" style="flex: 1; display: flex; align-items: center; justify-content: center; gap: 8px; font-weight: 600; padding: 12px; border-radius: 12px; transition: all 0.3s; cursor: pointer;">
+                            <i class="fa-brands fa-google-drive" style="color: #34a853;"></i> Google Sheet (URL Link)
+                        </button>
+                        <button class="btn-secondary" id="btn-type-local" style="flex: 1; display: flex; align-items: center; justify-content: center; gap: 8px; font-weight: 600; padding: 12px; border-radius: 12px; transition: all 0.3s; cursor: pointer;">
+                            <i class="fa-solid fa-file-excel" style="color: #10b981;"></i> Local CSV / Excel File
+                        </button>
+                    </div>
+
+                    <!-- Panel A: Google Sheet URL Input -->
+                    <div id="panel-gsheet" class="connect-panel">
+                        <div class="form-group" style="margin-top: 12px;">
+                            <label for="gsheet-url"><i class="fa-solid fa-cloud-arrow-down"></i> Paste Google Sheet Link (URL)</label>
+                            <div style="display: flex; gap: 12px; width: 100%;">
+                                <input type="url" id="gsheet-url" placeholder="https://docs.google.com/spreadsheets/d/.../edit" style="flex-grow: 1;">
+                                <button class="primary-btn" id="connect-gsheet-btn" style="min-width: 160px; height: 100%;">
+                                    <i class="fa-solid fa-circle-check"></i> Connect Sheet
+                                </button>
+                            </div>
+                            <small class="form-tip" style="margin-top: 6px; display: block;">
+                                <i class="fa-solid fa-info-circle"></i> Make sure your Google Sheet's Share setting is set to <strong>"Anyone with the link can view"</strong> so the app can fetch it.
+                            </small>
+                        </div>
+                    </div>
+
+                    <!-- Panel B: Drag-Drop File Area -->
+                    <div id="panel-local" class="connect-panel" style="display: none;">
+                        <div class="drag-drop-area" id="drop-zone" style="margin-top: 12px;">
+                            <i class="fa-solid fa-file-excel drop-icon"></i>
+                            <h4>Drag and drop your spreadsheet here to connect</h4>
+                            <p>Supports offline .xlsx, .xls, and .csv files securely</p>
+                            <span class="btn-secondary">Connect Local Sheet</span>
+                            <input type="file" id="sheet-file-input" accept=".csv,.xlsx,.xls" style="display: none;">
+                        </div>
+                    </div>
+ 
+                    <!-- File Details and Mapping -->
+                    <div class="file-details-card" id="file-details-container" style="display: none;">
+                        <div class="file-info-bar">
+                            <div class="file-icon-box">
+                                <i class="fa-regular fa-file-excel"></i>
+                            </div>
+                            <div class="file-text-details">
+                                <h4 id="uploaded-filename">leads.xlsx</h4>
+                                <p id="uploaded-rows-count"><i class="fa-solid fa-users"></i> 142 recipients detected</p>
+                            </div>
+                            <button class="icon-btn btn-danger" id="remove-file-btn" title="Remove File">
+                                <i class="fa-solid fa-trash"></i>
+                            </button>
+                        </div>
+ 
+                        <!-- Column Mapping Form -->
+                        <div class="column-mapping-section">
+                            <h3><i class="fa-solid fa-sliders"></i> Column Mapping (SK-Mass Setup)</h3>
+                            <p class="section-desc">Select which columns contain your recipient's email address and name.</p>
+                            <div class="mapping-grid">
+                                <div class="form-group">
+                                    <label for="email-col-select"><i class="fa-solid fa-envelope"></i> Recipient Email Column</label>
+                                    <select id="email-col-select" class="custom-select" required>
+                                        <option value="" disabled selected>Select email column...</option>
+                                    </select>
+                                </div>
+                                <div class="form-group">
+                                    <label for="name-col-select"><i class="fa-solid fa-signature"></i> Recipient Name Column</label>
+                                    <select id="name-col-select" class="custom-select" required>
+                                        <option value="" disabled selected>Select name column...</option>
+                                    </select>
+                                    <small class="form-tip">Used to dynamically replace {{Name}} in your email.</small>
+                                </div>
+                            </div>
+                            <div class="mapping-actions" style="margin-top: 20px; display: flex; justify-content: flex-end;">
+                                <button class="primary-btn" id="save-mapping-btn" style="min-width: 220px; font-size: 14px; padding: 10px 16px;">
+                                    <i class="fa-solid fa-circle-check"></i> Save Mapping & Proceed
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Sent Emails Panel: appears when a sheet with sent history is loaded -->
+                    <!-- Sent & Pending Tables Panel: appears when a sheet with sent history is loaded -->
+                    <div id="sent-emails-panel" style="display: none; margin-top: 16px;">
+                        <!-- Exclude / Include Toggle Switch -->
+                        <div id="exclude-emails-container" style="display: flex; align-items: center; gap: 14px; padding: 14px 18px; background: rgba(99, 102, 241, 0.06); border: 1px solid rgba(99, 102, 241, 0.18); border-radius: 12px; margin-bottom: 16px;">
+                            <label class="switch">
+                                <input type="checkbox" id="exclude-emailed-toggle" checked>
+                                <span class="slider-switch"></span>
+                            </label>
+                            <div style="flex-grow: 1;">
+                                <div style="font-size: 13px; font-weight: 600; color: #a5b4fc; display: flex; align-items: center; gap: 6px; margin-bottom: 3px;">
+                                    <i class="fa-solid fa-filter-circle-xmark"></i> Exclude Successfully Emailed Leads
+                                </div>
+                                <div style="font-size: 11px; color: #94a3b8; line-height: 1.5;">
+                                    <strong style="color: #cbd5e1;">OFF:</strong> Sabko send karo (including purane) |
+                                    <strong style="color: #a5b4fc;">ON:</strong> Jinko pehle email ja chuki hai unko skip karo
+                                </div>
+                            </div>
+                            <div id="exclude-badge" style="display: none; background: rgba(245, 158, 11, 0.15); border: 1px solid rgba(245, 158, 11, 0.35); border-radius: 8px; padding: 5px 12px; font-size: 12px; font-weight: 700; color: #fbbf24; white-space: nowrap;">
+                                <i class="fa-solid fa-envelope-circle-check"></i> <span id="exclude-badge-count">0</span> sent
+                            </div>
+                        </div>
+
+                        <!-- Two Column Side-by-Side Tables Layout -->
+                        <div class="tables-split-grid" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 16px;">
+                            
+                            <!-- Column 1: Previously Sent Emails Table -->
+                            <div id="sent-emails-table-section" style="display: none;">
+                                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
+                                    <h4 style="font-size: 13px; font-weight: 600; color: #f1f5f9; display: flex; align-items: center; gap: 8px; margin: 0;">
+                                        <i class="fa-solid fa-circle-check" style="color: #10b981;"></i>
+                                        Previously Sent — <span id="sent-emails-count" style="color: #10b981;">0</span> contacts
+                                    </h4>
+                                    <span style="font-size: 10px; color: #94a3b8;">Already emailed leads</span>
+                                </div>
+                                <div style="overflow-x: auto; border-radius: 10px; border: 1px solid rgba(255,255,255,0.08); max-height: 250px; overflow-y: auto; background: rgba(20, 21, 32, 0.35);">
+                                    <table id="sent-emails-table" style="width: 100%; border-collapse: collapse; font-size: 12px;">
+                                        <thead>
+                                            <tr style="background: #10111a; position: sticky; top: 0; z-index: 1;">
+                                                <th style="padding: 8px 12px; text-align: left; color: #94a3b8; font-weight: 600; font-size: 10px; text-transform: uppercase; letter-spacing: 0.5px; width: 40px; border-bottom: 1px solid rgba(255,255,255,0.08);">#</th>
+                                                <th style="padding: 8px 12px; text-align: left; color: #94a3b8; font-weight: 600; font-size: 10px; text-transform: uppercase; letter-spacing: 0.5px; border-bottom: 1px solid rgba(255,255,255,0.08);">Email Address</th>
+                                                <th style="padding: 8px 12px; text-align: center; color: #94a3b8; font-weight: 600; font-size: 10px; text-transform: uppercase; letter-spacing: 0.5px; width: 100px; border-bottom: 1px solid rgba(255,255,255,0.08);">Status</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody id="sent-emails-tbody">
+                                            <!-- Filled dynamically by JS -->
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+
+                            <!-- Column 2: New Queue Emails Table -->
+                            <div id="pending-emails-table-section" style="display: none;">
+                                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
+                                    <h4 style="font-size: 13px; font-weight: 600; color: #f1f5f9; display: flex; align-items: center; gap: 8px; margin: 0;">
+                                        <i class="fa-solid fa-envelope-circle-check" style="color: #6366f1;"></i>
+                                        Queue (Active Run) — <span id="pending-emails-count" style="color: #6366f1;">0</span> contacts
+                                    </h4>
+                                    <span style="font-size: 10px; color: #94a3b8;">New emails to send now</span>
+                                </div>
+                                <div style="overflow-x: auto; border-radius: 10px; border: 1px solid rgba(255,255,255,0.08); max-height: 250px; overflow-y: auto; background: rgba(20, 21, 32, 0.35);">
+                                    <table id="pending-emails-table" style="width: 100%; border-collapse: collapse; font-size: 12px;">
+                                        <thead>
+                                            <tr style="background: #10111a; position: sticky; top: 0; z-index: 1;">
+                                                <th style="padding: 8px 12px; text-align: left; color: #94a3b8; font-weight: 600; font-size: 10px; text-transform: uppercase; letter-spacing: 0.5px; width: 40px; border-bottom: 1px solid rgba(255,255,255,0.08);">#</th>
+                                                <th style="padding: 8px 12px; text-align: left; color: #94a3b8; font-weight: 600; font-size: 10px; text-transform: uppercase; letter-spacing: 0.5px; border-bottom: 1px solid rgba(255,255,255,0.08);">Email Address</th>
+                                                <th style="padding: 8px 12px; text-align: center; color: #94a3b8; font-weight: 600; font-size: 10px; text-transform: uppercase; letter-spacing: 0.5px; width: 100px; border-bottom: 1px solid rgba(255,255,255,0.08);">Queue</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody id="pending-emails-tbody">
+                                            <!-- Filled dynamically by JS -->
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+
+                        </div>
+                    </div>
+
+                </div>
+            </section>
+ 
+            <!-- Tab: Email Draft -->
+            <section class="tab-panel" id="tab-composer">
+                <div class="glass-card full-width">
+                    <div class="card-header">
+                        <h3><i class="fa-solid fa-file-signature"></i> Compose Email Template</h3>
+                    </div>
+                    <div class="composer-container">
+                        <div class="form-group">
+                            <label for="email-subject"><i class="fa-solid fa-heading"></i> Subject Line</label>
+                            <input type="text" id="email-subject" placeholder="e.g., Hi {{Name}}, quick update about our meeting" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="email-body"><i class="fa-solid fa-align-left"></i> Email Body</label>
+                            <textarea id="email-body" rows="12" placeholder="Hi {{Name}},\n\nType your cold outreach email here. You can use {{Name}} anywhere in the subject or body to personalize it.\n\nBest regards,\nYour Name" required></textarea>
+                        </div>
+                        <div class="placeholder-tip">
+                            <i class="fa-solid fa-circle-info"></i>
+                            <span><strong>Tip:</strong> SK-Mass personalization is active! Write <code>&lt;Name&gt;</code>, <code>{Name}</code>, or <code>{{Name}}</code> to personalize. You can also use other columns (e.g. <code>&lt;Company&gt;</code>, <code>&lt;City&gt;</code>) and they will replace dynamically!</span>
+                        </div>
+                        
+                        <!-- Live Personalization Glow Preview -->
+                        <div class="glass-card" id="live-preview-card" style="margin-top: 10px; border: 1px solid rgba(99, 102, 241, 0.2); background: rgba(17, 18, 28, 0.85); box-shadow: 0 0 15px rgba(99, 102, 241, 0.1);">
+                            <div class="card-header" style="border-bottom: 1px solid rgba(99, 102, 241, 0.2); padding-bottom: 12px; margin-bottom: 8px;">
+                                <h3 style="font-size: 15px; color: var(--primary); display: flex; align-items: center; gap: 8px; margin: 0;">
+                                    <i class="fa-solid fa-wand-magic-sparkles fa-pulse" style="color: var(--secondary);"></i> Live Personalization Glow Preview
+                                </h3>
+                                <span style="font-size: 11px; color: var(--text-muted); display: block; margin-top: 4px;">Placeholders like &lt;Name&gt; will automatically glow in real-time.</span>
+                            </div>
+                            <div style="display: flex; flex-direction: column; gap: 12px; padding: 4px 0;">
+                                <div>
+                                    <span style="font-size: 12px; color: var(--text-muted); font-weight: 500;">Subject Preview:</span>
+                                    <div id="preview-subject" style="background: rgba(255,255,255,0.01); padding: 10px 12px; border-radius: 8px; border: 1px solid var(--glass-border); min-height: 40px; font-size: 14px; margin-top: 4px; line-height: 1.4;"></div>
+                                </div>
+                                <div>
+                                    <span style="font-size: 12px; color: var(--text-muted); font-weight: 500;">Body Preview:</span>
+                                    <div id="preview-body" style="background: rgba(255,255,255,0.01); padding: 12px; border-radius: 8px; border: 1px solid var(--glass-border); min-height: 120px; font-size: 13px; line-height: 1.6; white-space: pre-wrap; word-break: break-word; margin-top: 4px; font-family: var(--font-body);"></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+ 
+            <!-- Tab: Send Campaign -->
+            <section class="tab-panel" id="tab-campaign">
+                <!-- If system is idle -->
+                <div id="campaign-ready-view">
+                    <div class="grid-layout">
+                        <!-- Left: Campaign Settings -->
+                        <div class="glass-card">
+                            <div class="card-header">
+                                <h3><i class="fa-solid fa-gears"></i> Campaign Controls</h3>
+                            </div>
+                            <div class="campaign-settings-form">
+                                <div class="form-group">
+                                    <label for="campaign-delay"><i class="fa-solid fa-clock"></i> Delay Between Emails (Seconds)</label>
+                                    <input type="number" id="campaign-delay" value="5" min="2" max="300">
+                                    <small class="form-tip">Recommended: 5s. Adding a gap mimics human behavior to bypass Google filters.</small>
+                                </div>
+                                <div class="form-group">
+                                    <label for="campaign-limit"><i class="fa-solid fa-arrow-down-wide-narrow"></i> Emails to Send (Campaign Limit)</label>
+                                    <input type="number" id="campaign-limit" placeholder="Leave empty for all leads" min="1">
+                                    <small class="form-tip" id="campaign-limit-hint">Default: Total accounts daily allowed limit. Must be less than or equal to total accounts limit.</small>
+                                </div>
+                                <div class="campaign-summary-box">
+                                    <h4>Campaign Summary</h4>
+                                    <ul class="summary-list">
+                                        <li><span class="lbl">Connected Gmails:</span> <span class="val" id="summary-accounts-count">0 accounts</span></li>
+                                        <li><span class="lbl">Total Allowed Limit:</span> <span class="val" id="summary-total-limit" style="font-weight: bold; color: var(--success);">0 emails</span></li>
+                                        <li><span class="lbl">Total Leads:</span> <span class="val" id="summary-leads-count">No sheet connected</span></li>
+                                        <li><span class="lbl">Email Mapping:</span> <span class="val" id="summary-mapping">Not configured</span></li>
+                                        <li><span class="lbl">Email Template:</span> <span class="val" id="summary-template">Empty</span></li>
+                                    </ul>
+                                </div>
+                                <div class="alert-box danger-alert" id="campaign-limit-warning" style="display: none; padding: 12px; border-radius: 10px; background: var(--danger-bg); border: 1px solid var(--danger); font-size: 13px; color: var(--text-main); margin-top: 10px; line-height: 1.4;">
+                                    <i class="fa-solid fa-circle-exclamation" style="color: var(--danger); margin-right: 6px;"></i>
+                                    <span id="warning-text">Warning: Exceeded total limits.</span>
+                                </div>
+                                <button class="primary-btn btn-block btn-lg" id="start-campaign-btn">
+                                    <i class="fa-solid fa-circle-play"></i> Start Sending Campaign
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Right: Tips -->
+                        <div class="glass-card">
+                            <div class="card-header">
+                                <h3><i class="fa-solid fa-circle-check"></i> Safe Sending Guidelines</h3>
+                            </div>
+                            <div class="guidelines-content">
+                                <div class="guideline-item">
+                                    <div class="guideline-num">1</div>
+                                    <div class="guideline-text">
+                                        <h5>Create App Passwords</h5>
+                                        <p>Standard Gmail account passwords will block automation. Always generate a dedicated 16-character Google App Password for safety.</p>
+                                    </div>
+                                </div>
+                                <div class="guideline-item">
+                                    <div class="guideline-num">2</div>
+                                    <div class="guideline-text">
+                                        <h5>Maintain Sending Limits</h5>
+                                        <p>Keep your limit per account under 50-100 emails daily for free accounts. Gmail rotation automatically splits the load to prevent blocks.</p>
+                                    </div>
+                                </div>
+                                <div class="guideline-item">
+                                    <div class="guideline-num">3</div>
+                                    <div class="guideline-text">
+                                        <h5>Use Dynamic Delay</h5>
+                                        <p>Never send bulk emails instantly. A delay of 8-15 seconds per email keeps the transaction highly secure and natural.</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Interactive Daily Capacity & Flowchart Diagram Section -->
+                    <div class="glass-card full-width" style="margin-top: 24px;" id="capacity-diagram-section">
+                        <div class="card-header">
+                            <h3><i class="fa-solid fa-chart-pie"></i> Daily Capacity & Rotational Sending Pipeline</h3>
+                        </div>
+                        
+                        <div class="capacity-dashboard-grid">
+                            <!-- Left: Gmail Rotational Capacity Details -->
+                            <div class="limits-breakdown-details">
+                                <h4 style="margin-bottom: 12px; font-weight: 600; color: var(--text-main); font-size: 15px; display: flex; align-items: center; gap: 8px;">
+                                    <i class="fa-solid fa-envelope-circle-check" style="color: var(--primary);"></i> Active Gmails Capacity Breakdown
+                                </h4>
+                                <div id="accounts-quota-container" style="display: flex; flex-direction: column; gap: 12px;">
+                                    <!-- Dynamic elements built in JS -->
+                                    <div class="empty-state" style="padding: 16px 0;">
+                                        <p>No active Gmail accounts loaded. Add them in accounts tab!</p>
+                                    </div>
+                                </div>
+                                
+                                <div class="alert-box info-alert" style="margin-top: 18px; padding: 14px; border-radius: 12px; background: rgba(14, 165, 233, 0.08); border: 1px solid rgba(14, 165, 233, 0.2); font-size: 13px; line-height: 1.5; color: var(--text-main);">
+                                    <h5 style="margin-bottom: 6px; font-weight: 600; color: var(--info); display: flex; align-items: center; gap: 6px;">
+                                        <i class="fa-solid fa-rotate"></i> Round-Robin Multi-Gmail Safety Check
+                                    </h5>
+                                    Safe-sending rotation rules activated! SKMass rotating engine automatically cycles your sender Gmail addresses after each email. Round-Robin ensures load is balanced to maximize deliverability.
+                                </div>
+                            </div>
+                            
+                            <!-- Right: Interactive Pipeline Diagram -->
+                            <div class="limits-flowchart-diagram">
+                                <h4 style="margin-bottom: 12px; font-weight: 600; color: var(--text-main); font-size: 15px; display: flex; align-items: center; gap: 8px;">
+                                    <i class="fa-solid fa-diagram-project" style="color: var(--secondary);"></i> Sending Pipeline Visual Flowchart
+                                </h4>
+                                
+                                <!-- Visual flowchart structure -->
+                                <div class="flowchart-container">
+                                    
+                                    <!-- Node 1: Worksheet Source -->
+                                    <div class="flow-node node-source">
+                                        <div style="display: flex; align-items: center; gap: 10px;">
+                                            <div style="width: 32px; height: 32px; border-radius: 8px; background: rgba(52, 168, 83, 0.12); display: flex; align-items: center; justify-content: center; color: #34a853;">
+                                                <i class="fa-solid fa-file-excel"></i>
+                                            </div>
+                                            <div>
+                                                <div style="font-size: 12px; font-weight: 600;" id="flow-sheet-name">Worksheet Leads</div>
+                                                <div style="font-size: 10px; color: var(--text-muted);" id="flow-sheet-rows">No sheet connected</div>
+                                            </div>
+                                        </div>
+                                        <div style="font-size: 11px; font-weight: 700; color: var(--text-muted); background: rgba(255,255,255,0.06); padding: 4px 8px; border-radius: 6px;" id="flow-sheet-badge">0 Leads</div>
+                                    </div>
+                                    
+                                    <!-- Connection Arrow 1 -->
+                                    <div class="flow-arrow">
+                                        <i class="fa-solid fa-arrow-down"></i>
+                                    </div>
+                                    
+                                    <!-- Node 2: Rotation & Limit Engine -->
+                                    <div class="flow-node node-engine">
+                                        <div style="width: 36px; height: 36px; border-radius: 50%; background: rgba(99, 102, 241, 0.12); display: flex; align-items: center; justify-content: center; color: var(--primary);">
+                                            <i class="fa-solid fa-gears fa-spin" style="animation-duration: 4s;"></i>
+                                        </div>
+                                        <div style="flex-grow: 1;">
+                                            <div style="font-size: 12px; font-weight: 600; display: flex; justify-content: space-between;">
+                                                <span>SKMass Rotator Quota Check</span>
+                                                <span style="color: var(--success); font-weight: 700;" id="flow-engine-limit">Max 0 / Day</span>
+                                            </div>
+                                            <div style="font-size: 10px; color: var(--text-muted); margin-top: 2px;">
+                                                Rotates active accounts & blocks any daily overflow to avoid spam filters.
+                                            </div>
+                                        </div>
+                                    </div>
+                                    
+                                    <!-- Connection Arrow 2 -->
+                                    <div class="flow-arrow">
+                                        <i class="fa-solid fa-arrow-down"></i>
+                                    </div>
+                                    
+                                    <!-- Node 3: Split Outcome Pipeline -->
+                                    <div class="outcome-nodes-grid">
+                                        <!-- Outcome A: Sent Batch -->
+                                        <div class="flow-node node-outcome-success">
+                                            <div style="display: flex; align-items: center; gap: 8px; font-size: 12px; font-weight: 600; color: var(--success);">
+                                                <i class="fa-solid fa-circle-check"></i> Allowed Daily
+                                            </div>
+                                            <div style="font-size: 18px; font-weight: 700; color: #fff; margin-top: 2px;" id="flow-allowed-count">0 Leads</div>
+                                            <div style="font-size: 10px; color: var(--text-muted); line-height: 1.4; margin-top: 4px;">
+                                                Active limits allocate these to sending sequence today.
+                                            </div>
+                                        </div>
+                                        
+                                        <!-- Outcome B: Auto Cooldown / Hold -->
+                                        <div class="flow-node node-outcome-cooldown">
+                                            <div style="display: flex; align-items: center; gap: 8px; font-size: 12px; font-weight: 600; color: var(--danger);">
+                                                <i class="fa-solid fa-clock-rotate-left"></i> 24h Cooldown
+                                            </div>
+                                            <div style="font-size: 18px; font-weight: 700; color: #fff; margin-top: 2px;" id="flow-remaining-count">0 Leads</div>
+                                            <div style="font-size: 10px; color: var(--text-muted); line-height: 1.4; margin-top: 4px;">
+                                                Safety pause locks remainder leads. Reset after 24 hrs.
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- If campaign is running / completed -->
+                <div id="campaign-progress-view" style="display: none;">
+                    <div class="glass-card full-width">
+                        <div class="progress-header">
+                            <div class="progress-details">
+                                <h3 id="progress-title-text"><i class="fa-solid fa-arrows-spin fa-spin"></i> Campaign Sending in Progress...</h3>
+                                <p id="progress-status-subtext">Currently sending via: <strong>sender@gmail.com</strong></p>
+                            </div>
+                            <button class="primary-btn btn-danger" id="stop-campaign-btn">
+                                <i class="fa-solid fa-circle-stop"></i> Stop Campaign
+                            </button>
+                        </div>
+
+                        <!-- Progress Bar UI -->
+                        <div class="progress-track">
+                            <div class="progress-fill" id="campaign-progress-bar" style="width: 0%;"></div>
+                        </div>
+                        <div class="progress-stats-grid">
+                            <div class="stat-card total">
+                                <h4 id="stat-total">0</h4>
+                                <p>Total Emails</p>
+                            </div>
+                            <div class="stat-card sent">
+                                <h4 id="stat-processed">0</h4>
+                                <p>Processed</p>
+                            </div>
+                            <div class="stat-card success">
+                                <h4 id="stat-success">0</h4>
+                                <p>Success (✓)</p>
+                            </div>
+                            <div class="stat-card fail">
+                                <h4 id="stat-fail">0</h4>
+                                <p>Failed (✗)</p>
+                            </div>
+                        </div>
+
+                        <!-- Real-time Logs Visualizer -->
+                        <div class="logs-section">
+                            <div class="logs-header">
+                                <span><i class="fa-solid fa-terminal"></i> Real-time Transmission Logs</span>
+                                <button class="clean-btn" id="clear-logs-btn">Clear Logs</button>
+                            </div>
+                            <div class="logs-terminal" id="logs-terminal-viewport">
+                                <!-- Filled by JS -->
+                                <p class="log-line info"><span class="log-time">[00:00:00]</span> <span class="log-badge info">INFO</span> <span class="log-msg">Waiting to start... Campaign logs will appear here in real-time.</span></p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+    
+    <!-- Beautiful Native-looking Custom Confirmation Modal (Centered) -->
+    <div id="custom-confirm-modal" class="confirm-modal-overlay">
+        <div class="confirm-modal-box">
+            <div class="confirm-modal-header">
+                <i class="fa-solid fa-triangle-exclamation warning-icon"></i>
+                <h3>FACTORY RESET</h3>
+            </div>
+            <div class="confirm-modal-body">
+                <p class="warning-text">Kya aap sach me sara data (SMTP accounts, connection history, campaign logs aur uploads) delete karke app ko completely clean unused banana chahte hain?</p>
+                <span class="danger-subtext">⚠️ Note: Ye action permanent hai aur isse undo nahi kiya ja sakta.</span>
+            </div>
+            <div class="confirm-modal-footer">
+                <button id="confirm-cancel-btn" class="modal-btn secondary-btn">Cancel</button>
+                <button id="confirm-ok-btn" class="modal-btn primary-danger-btn">Wipe All Data</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Beautiful Native-looking Shutdown Confirmation Modal (Centered) -->
+    <div id="shutdown-confirm-modal" class="confirm-modal-overlay">
+        <div class="confirm-modal-box" style="border-color: rgba(249, 115, 22, 0.3); box-shadow: 0 20px 40px rgba(0, 0, 0, 0.7), 0 0 25px rgba(249, 115, 22, 0.15);">
+            <div class="confirm-modal-header">
+                <i class="fa-solid fa-power-off" style="font-size: 36px; color: #f97316; filter: drop-shadow(0 0 8px rgba(249, 115, 22, 0.4));"></i>
+                <h3 style="color: #f97316;">OFF SERVER</h3>
+            </div>
+            <div class="confirm-modal-body">
+                <p class="warning-text">Kya aap sach me background micro-server ko close karna chahte hain? Application band ho jayegi aur browser tab kaam karna band kar dega.</p>
+                <span class="danger-subtext" style="color: #fdba74; background: rgba(249, 115, 22, 0.1); border-color: rgba(249, 115, 22, 0.15);">Dobara use karne ke liye SKMass.exe ko phir se open karna hoga.</span>
+            </div>
+            <div class="confirm-modal-footer">
+                <button id="shutdown-cancel-btn" class="modal-btn secondary-btn">Cancel</button>
+                <button id="shutdown-ok-btn" class="modal-btn primary-danger-btn" style="background: #f97316; box-shadow: 0 0 10px rgba(249, 115, 22, 0.3);">Shutdown</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Glassmorphic Custom Toast Container for beautiful success popups -->
+    <div id="toast-container" class="toast-container"></div>
+    <!-- Load JS logic -->
+    <script src="/static/js/main.js"></script>
+</body>
+</html>
