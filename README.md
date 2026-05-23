@@ -152,4 +152,6 @@ Distributed under the **MIT License**. See `LICENSE` for more information.
 
 ---
 
-*Made with ❤️ by developers, for creators and outreach specialists.*
+*Made with ❤️ by [souravkr529](https://github.com/souravkr529), the hero who built the ultimate local bulk mailer for you, so you never have to pay for expensive services like GMass!*
+
+
