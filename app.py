@@ -655,21 +655,43 @@ import webbrowser
 import urllib.request
 
 def open_browser():
-    """Wait until the Flask server is actually responding, then open browser."""
+    """Wait for Flask to bind, then securely open the browser using multiple robust fallbacks."""
+    time.sleep(1.2)
     url = "http://127.0.0.1:5000"
-    max_attempts = 30  # Try for up to 15 seconds
-    for i in range(max_attempts):
-        try:
-            urllib.request.urlopen(url, timeout=1)
-            webbrowser.open(url)
+    try:
+        # Fallback 1: Standard Python webbrowser module
+        if webbrowser.open(url):
             return
-        except Exception:
-            time.sleep(0.5)
+    except Exception:
+        pass
+        
+    try:
+        # Fallback 2: Windows native command shell 'start'
+        if sys.platform == 'win32':
+            os.system(f'start {url}')
+            return
+    except Exception:
+        pass
+
+    try:
+        # Fallback 3: Subprocess open
+        import subprocess
+        if sys.platform == 'win32':
+            subprocess.Popen(f'start {url}', shell=True)
+        elif sys.platform == 'darwin':
+            subprocess.Popen(["open", url])
+        else:
+            subprocess.Popen(["xdg-open", url])
+    except Exception:
+        pass
 
 if __name__ == '__main__':
+    # Auto-open browser in both standalone executable and dev modes to ensure absolute ease of use
     is_frozen = getattr(sys, 'frozen', False)
+    threading.Thread(target=open_browser, daemon=True).start()
+    
     if is_frozen:
-        threading.Thread(target=open_browser, daemon=True).start()
         app.run(host='127.0.0.1', port=5000, debug=False)
     else:
-        app.run(host='127.0.0.1', port=5000, debug=True)
+        app.run(host='127.0.0.1', port=5000, debug=False) # Keep debug=False locally to avoid dual-threading in port bindings
+

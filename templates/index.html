@@ -540,9 +540,14 @@
                                 <h3 id="progress-title-text"><i class="fa-solid fa-arrows-spin fa-spin"></i> Campaign Sending in Progress...</h3>
                                 <p id="progress-status-subtext">Currently sending via: <strong>sender@gmail.com</strong></p>
                             </div>
-                            <button class="primary-btn btn-danger" id="stop-campaign-btn">
-                                <i class="fa-solid fa-circle-stop"></i> Stop Campaign
-                            </button>
+                            <div style="display: flex; gap: 12px; align-items: center;">
+                                <button class="btn-secondary" id="go-back-campaign-btn" style="display: none; padding: 10px 16px; font-weight: 600; border-radius: 10px; font-size: 14px;">
+                                    <i class="fa-solid fa-arrow-left"></i> Go Back
+                                </button>
+                                <button class="primary-btn btn-danger" id="stop-campaign-btn">
+                                    <i class="fa-solid fa-circle-stop"></i> Stop Campaign
+                                </button>
+                            </div>
                         </div>
 
                         <!-- Progress Bar UI -->

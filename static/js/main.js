@@ -9,6 +9,7 @@ let state = {
     excludeEmailed: true, // Toggle: exclude already-sent leads during campaign
     activeTab: "accounts",
     pollInterval: null,
+    redirectTimeout: null,
     lastLogCount: 0,
     sheetType: "",
     isHistorical: false, // Tracks if loaded from historical select dropdown
@@ -713,6 +714,7 @@ function initCampaignControls() {
     const stopBtn = document.getElementById("stop-campaign-btn");
     const clearLogsBtn = document.getElementById("clear-logs-btn");
     const limitInput = document.getElementById("campaign-limit");
+    const goBackBtn = document.getElementById("go-back-campaign-btn");
 
     startBtn.addEventListener("click", startCampaign);
     stopBtn.addEventListener("click", stopCampaign);
@@ -720,6 +722,13 @@ function initCampaignControls() {
         document.getElementById("logs-terminal-viewport").innerHTML = "";
         state.lastLogCount = 0;
     });
+
+    if (goBackBtn) {
+        goBackBtn.addEventListener("click", () => {
+            resetCampaignToReady();
+            switchTab("sheet");
+        });
+    }
 
     if(limitInput) {
         limitInput.addEventListener("input", () => {
@@ -831,6 +840,56 @@ async function stopCampaign() {
         }
     }
 }
+function resetCampaignToReady() {
+    // Clear redirect timer
+    if (state.redirectTimeout) {
+        clearTimeout(state.redirectTimeout);
+        state.redirectTimeout = null;
+    }
+    // Safe guard: strictly kill background intervals
+    if (state.pollInterval) {
+        clearInterval(state.pollInterval);
+        state.pollInterval = null;
+    }
+    
+    const progressView = document.getElementById("campaign-progress-view");
+    const readyView = document.getElementById("campaign-ready-view");
+    
+    if (progressView) progressView.style.setProperty("display", "none", "important");
+    if (readyView) readyView.style.setProperty("display", "flex", "important");
+    
+    // Reset stats view
+    document.getElementById("campaign-progress-bar").style.width = "0%";
+    const viewport = document.getElementById("logs-terminal-viewport");
+    if (viewport) viewport.innerHTML = "";
+    state.lastLogCount = 0;
+    
+    // Restore submit button text on launch screen
+    const startBtn = document.getElementById("start-campaign-btn");
+    if(startBtn) {
+        startBtn.removeAttribute("disabled");
+        startBtn.style.opacity = "1";
+        startBtn.style.cursor = "pointer";
+        startBtn.innerHTML = `<i class="fa-solid fa-circle-play"></i> Start Sending Campaign`;
+    }
+    
+    // Hide Go Back button and show Stop Campaign button
+    const goBackBtn = document.getElementById("go-back-campaign-btn");
+    if (goBackBtn) goBackBtn.style.display = "none";
+    const stopBtn = document.getElementById("stop-campaign-btn");
+    if (stopBtn) {
+        stopBtn.style.display = "block";
+        stopBtn.removeAttribute("disabled");
+        stopBtn.style.opacity = "1";
+    }
+    
+    // Remove previous reset buttons if any
+    const resetBtn = document.querySelector("#campaign-progress-view .btn-secondary");
+    if(resetBtn) resetBtn.remove();
+    
+    updateCampaignSummary(); // Refresh capacities and flowchart safely!
+}
+
 
 function startStatusPolling() {
     if(state.pollInterval) clearInterval(state.pollInterval);
@@ -900,11 +959,7 @@ async function pollCampaignStatus() {
             globalStatusText.textContent = "System Idle";
 
             if(status === "idle") {
-                const progressView = document.getElementById("campaign-progress-view");
-                const readyView = document.getElementById("campaign-ready-view");
-                if (progressView) progressView.style.setProperty("display", "none", "important");
-                if (readyView) readyView.style.setProperty("display", "flex", "important");
-                updateCampaignSummary();
+                resetCampaignToReady();
                 return;
             }
 
@@ -916,6 +971,25 @@ async function pollCampaignStatus() {
                 titleText.innerHTML = `<i class="fa-solid fa-circle-exclamation text-danger"></i> Campaign Terminated`;
                 progressSubtext.textContent = "Campaign was aborted by the user before finishing.";
             }
+
+            // Show Go Back button next to stop button, hide stop button
+            const goBackBtn = document.getElementById("go-back-campaign-btn");
+            if (goBackBtn) goBackBtn.style.display = "block";
+            const stopBtn = document.getElementById("stop-campaign-btn");
+            if (stopBtn) {
+                stopBtn.style.display = "none"; // Hide Stop button since campaign is done!
+            }
+
+            // Auto-redirect to Connect Worksheet after 30 seconds
+            if (status === "completed") {
+                if (state.redirectTimeout) {
+                    clearTimeout(state.redirectTimeout);
+                }
+                state.redirectTimeout = setTimeout(() => {
+                    resetCampaignToReady();
+                    switchTab("sheet");
+                }, 30000);
+            }
             
             // Add a reset button back to ready screen
             setTimeout(() => {
@@ -924,34 +998,7 @@ async function pollCampaignStatus() {
                 resetBtn.style.marginTop = "16px";
                 resetBtn.innerHTML = `<i class="fa-solid fa-rotate-left"></i> Launch Another Campaign`;
                 resetBtn.addEventListener("click", () => {
-                    // Safe guard: strictly kill background intervals
-                    if (state.pollInterval) {
-                        clearInterval(state.pollInterval);
-                        state.pollInterval = null;
-                    }
-                    
-                    const progressView = document.getElementById("campaign-progress-view");
-                    const readyView = document.getElementById("campaign-ready-view");
-                    
-                    if (progressView) progressView.style.setProperty("display", "none", "important");
-                    if (readyView) readyView.style.setProperty("display", "flex", "important");
-                    
-                    // Reset stats view
-                    document.getElementById("campaign-progress-bar").style.width = "0%";
-                    viewport.innerHTML = "";
-                    state.lastLogCount = 0;
-                    
-                    // Restore submit button text on launch screen
-                    const startBtn = document.getElementById("start-campaign-btn");
-                    if(startBtn) {
-                        startBtn.removeAttribute("disabled");
-                        startBtn.style.opacity = "1";
-                        startBtn.style.cursor = "pointer";
-                        startBtn.innerHTML = `<i class="fa-solid fa-circle-play"></i> Start Sending Campaign`;
-                    }
-                    
-                    resetBtn.remove();
-                    updateCampaignSummary(); // Refresh capacities and flowchart safely!
+                    resetCampaignToReady();
                 });
                 // Remove previous reset buttons if any
                 const existingReset = progressSubtext.parentNode.querySelector(".btn-secondary");
